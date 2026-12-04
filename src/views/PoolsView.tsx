@@ -1,9 +1,12 @@
+import { useState } from "react";
 import type { Chain } from "../chain";
 import { explorerUrl } from "../config";
 import { ArrowIcon } from "../components/Icons";
 import { EmptyState } from "../components/States";
 import { short, units } from "../lib/amounts";
 import type { PoolView } from "../lib/pools";
+
+type SortOrder = "default" | "asc" | "desc";
 
 export function PoolsView({
   chain,
@@ -20,19 +23,57 @@ export function PoolsView({
   onSelect: (id: string) => void;
   refresh: () => void;
 }) {
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<SortOrder>("default");
+
+  const filtered = pools
+    .filter((p) =>
+      search ? p.id.toLowerCase().includes(search.toLowerCase()) ||
+        p.assets[0].symbol.toLowerCase().includes(search.toLowerCase()) ||
+        p.assets[1].symbol.toLowerCase().includes(search.toLowerCase())
+      : true,
+    )
+    .sort((a, b) => {
+      if (sort === "asc") return a.id.localeCompare(b.id);
+      if (sort === "desc") return b.id.localeCompare(a.id);
+      return 0;
+    });
+
   return (
     <section>
       <div className="section-toolbar">
         <div>
           <p className="eyebrow">DISCOVER</p>
           <h2>
-            {pools.length} {pools.length === 1 ? "pool" : "pools"} found
+            {filtered.length} {filtered.length === 1 ? "pool" : "pools"} found
           </h2>
         </div>
         <button className="secondary-button" onClick={refresh}>
           Refresh
         </button>
       </div>
+
+      <div className="pool-filters">
+        <input
+          className="pool-search"
+          type="search"
+          placeholder="Search by address or asset symbol"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search pools"
+        />
+        <select
+          className="pool-sort"
+          value={sort}
+          onChange={(e) => setSort(e.target.value as SortOrder)}
+          aria-label="Sort pools"
+        >
+          <option value="default">Default order</option>
+          <option value="asc">Address A to Z</option>
+          <option value="desc">Address Z to A</option>
+        </select>
+      </div>
+
       {loading && (
         <div className="loading-card">
           Reading the factory and pool contracts...
@@ -47,8 +88,11 @@ export function PoolsView({
           text="Create the first pool or configure VITE_FACTORY_ID for an existing deployment."
         />
       )}
+      {!loading && !error && pools.length > 0 && filtered.length === 0 && (
+        <div className="inline-alert">No pools match your search.</div>
+      )}
       <div className="pool-grid">
-        {pools.map((pool) => (
+        {filtered.map((pool) => (
           <article className="pool-card" key={pool.id}>
             <div className="pool-card-top">
               <div className="asset-pair">

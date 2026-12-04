@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Address, nativeToScVal } from "@stellar/stellar-sdk";
 import type { Chain } from "../chain";
-import { ArrowIcon } from "../components/Icons";
+import { ArrowIcon, GearIcon } from "../components/Icons";
 import { useToast } from "../components/Toasts";
 import { explorerUrl } from "../config";
 import { RouteAssets } from "../components/RouteAssets";
@@ -23,6 +24,19 @@ import { useSwapQuote } from "../lib/useSwapQuote";
 
 const MIDDLE_ASSET_NOTE =
   "If the first transaction completed, check your wallet for the middle asset.";
+
+const SLIPPAGE_KEY = "permitswap.slippage";
+
+function loadSlippage(): number {
+  try {
+    const v = localStorage.getItem(SLIPPAGE_KEY);
+    if (v) {
+      const n = Number(v);
+      if (Number.isInteger(n) && n >= 0 && n <= 1000) return n;
+    }
+  } catch {}
+  return 50;
+}
 
 export function SwapView({
   chain,
@@ -52,6 +66,11 @@ export function SwapView({
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SwapOutcome | null>(null);
+  const [slippageBps, setSlippageBpsState] = useState<number>(loadSlippage);
+  const [showSlippage, setShowSlippage] = useState(false);
+  const [customSlippage, setCustomSlippage] = useState("");
+  const [inBalance, setInBalance] = useState<bigint | null>(null);
+
   const { quote, diagnosis, error, setDiagnosis, setError } = useSwapQuote(
     chain,
     pool,
@@ -76,6 +95,21 @@ export function SwapView({
     wallet,
     automatic,
   );
+
+  const setSlippage = (bps: number) => {
+    setSlippageBpsState(bps);
+    try { localStorage.setItem(SLIPPAGE_KEY, String(bps)); } catch {}
+  };
+
+  // fetch input token balance when wallet or token changes
+  useEffect(() => {
+    if (!wallet || !inId) { setInBalance(null); return; }
+    let active = true;
+    chain.reader.call(inId, "balance", [new Address(wallet).toScVal()])
+      .then((v) => { if (active && typeof v === "bigint") setInBalance(v); })
+      .catch(() => { if (active) setInBalance(null); });
+    return () => { active = false; };
+  }, [wallet, inId, chain.reader]);
 
   if (!pool)
     return (
@@ -110,7 +144,7 @@ export function SwapView({
       if (!displayQuote) throw new Error("Wait for a current quote.");
       const outcome =
         automatic && route
-          ? await swapAlongRoute(chain, pools, pool, wallet, route)
+          ? await swapAlongRoute(chain, pools, pool, wallet, route, slippageBps)
           : await swapInPool(
               chain,
               pool,
@@ -119,6 +153,7 @@ export function SwapView({
               parseUnits(amount),
               quote!,
               setDiagnosis,
+              slippageBps,
             );
       setResult(outcome);
       notify({
@@ -149,6 +184,8 @@ export function SwapView({
       ? route.hops.map((hop) => `${hop.feeBps / 100}%`).join(" + ")
       : `${(quote?.feeBps ?? 0) / 100}%`;
 
+  const slippageLabel = `${slippageBps / 100}%`;
+
   return (
     <section className="trade-layout">
       <div className="trade-column">
@@ -158,18 +195,60 @@ export function SwapView({
               <p className="eyebrow">CONTRACT</p>
               <h2>Swap assets</h2>
             </div>
-            <select
-              aria-label="Pool"
-              value={pool.id}
-              onChange={(e) => pickPool(e.target.value)}
-            >
-              {pools.map((item) => (
-                <option value={item.id} key={item.id}>
-                  {item.assets[0].symbol} / {item.assets[1].symbol}
-                </option>
-              ))}
-            </select>
+            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+              <button
+                className="icon-button"
+                onClick={() => setShowSlippage((v) => !v)}
+                aria-label={`Slippage tolerance: ${slippageLabel}`}
+                title={`Slippage: ${slippageLabel}`}
+                style={{ opacity: showSlippage ? 1 : 0.6 }}
+              >
+                <GearIcon size={16} />
+              </button>
+              <select
+                aria-label="Pool"
+                value={pool.id}
+                onChange={(e) => pickPool(e.target.value)}
+              >
+                {pools.map((item) => (
+                  <option value={item.id} key={item.id}>
+                    {item.assets[0].symbol} / {item.assets[1].symbol}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
+
+          {showSlippage && (
+            <div className="slippage-row">
+              <span className="slippage-label">Slippage tolerance</span>
+              <div className="slippage-presets">
+                {[10, 50, 100].map((bps) => (
+                  <button
+                    key={bps}
+                    className={slippageBps === bps ? "preset-btn active" : "preset-btn"}
+                    onClick={() => { setSlippage(bps); setCustomSlippage(""); }}
+                  >
+                    {bps / 100}%
+                  </button>
+                ))}
+                <input
+                  className="slippage-input"
+                  type="number"
+                  min="0"
+                  max="10"
+                  step="0.1"
+                  placeholder="Custom %"
+                  value={customSlippage}
+                  onChange={(e) => {
+                    setCustomSlippage(e.target.value);
+                    const bps = Math.round(parseFloat(e.target.value) * 100);
+                    if (!isNaN(bps) && bps >= 0 && bps <= 1000) setSlippage(bps);
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
           <div className="segment-control" aria-label="Routing preference">
             <button
@@ -215,7 +294,25 @@ export function SwapView({
             </>
           )}
           <label className="amount-box">
-            <span className="amount-label">You pay</span>
+            <div className="amount-label-row">
+              <span className="amount-label">You pay</span>
+              {wallet && inBalance !== null && (
+                <span className="balance-hint">
+                  Balance: {units(inBalance, inAsset.decimals)} {inAsset.symbol}
+                  <button
+                    className="max-button"
+                    onClick={() => {
+                      setAmount(
+                        units(inBalance, inAsset.decimals, inAsset.decimals),
+                      );
+                      setResult(null);
+                    }}
+                  >
+                    MAX
+                  </button>
+                </span>
+              )}
+            </div>
             <div className="amount-row">
               <input
                 inputMode="decimal"

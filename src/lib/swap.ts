@@ -3,6 +3,7 @@ import {
   PoolClient,
   Router,
   diagnoseSwap,
+  minAmountOut,
   type Diagnosis,
   type Route,
   type SwapQuote,
@@ -38,6 +39,7 @@ export async function swapInPool(
   amountIn: bigint,
   quote: SwapQuote,
   onDiagnosis: (check: Diagnosis) => void,
+  slippageBps: number = SLIPPAGE_BPS,
 ): Promise<SwapOutcome> {
   const check = await diagnoseSwap(chain.reader, pool.id, {
     sender: wallet,
@@ -57,7 +59,7 @@ export async function swapInPool(
     tokenIn,
     amountIn,
     recipient: wallet,
-    minOut: minimumReceived(quote.amountOut),
+    minOut: minAmountOut(quote.amountOut, slippageBps),
   });
   return {
     hashes: [result.hash],
@@ -72,6 +74,7 @@ export async function swapAlongRoute(
   pool: PoolView,
   wallet: string,
   route: Route,
+  slippageBps: number = SLIPPAGE_BPS,
 ): Promise<SwapOutcome> {
   for (const hop of route.hops) {
     const check = await diagnoseSwap(chain.reader, hop.pool, {
@@ -89,7 +92,7 @@ export async function swapAlongRoute(
     pools.map((item) => item.id),
   );
   const result = await router.swap(invokerFor(chain, wallet, pool), route, {
-    slippageBps: SLIPPAGE_BPS,
+    slippageBps,
     recipient: wallet,
   });
   return {

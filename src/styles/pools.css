@@ -1,3 +1,35 @@
+.pool-filters {
+  max-width: 1120px;
+  display: flex;
+  gap: 10px;
+  margin: 0 auto 16px;
+  padding: 0 28px;
+}
+.pool-search {
+  flex: 1;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 0 12px;
+  font-size: 12px;
+  background: white;
+  color: var(--ink);
+  outline: none;
+}
+.pool-search:focus {
+  border-color: #91ae9f;
+  box-shadow: 0 0 0 3px rgba(31, 107, 79, 0.07);
+}
+.pool-sort {
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 0 28px 0 10px;
+  font-size: 12px;
+  background: white;
+  color: #526058;
+  outline: none;
+}
 .section-toolbar {
   height: 92px;
   display: flex;
