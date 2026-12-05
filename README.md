@@ -86,3 +86,7 @@ In Freighter, switch to testnet and use its account import flow with the trader
 secret from `.env.seed` to trade, or the issuer secret for issuer actions. Do not
 paste either secret into the app or share the file. Testnet resets can invalidate
 the deployment and accounts.
+
+## License
+
+This project is licensed under the Apache-2.0 License - see the [LICENSE](LICENSE.txt) file for more details.
