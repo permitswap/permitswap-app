@@ -4,7 +4,7 @@ import type { Chain } from "../chain";
 import { explorerUrl } from "../config";
 import { ArrowIcon } from "../components/Icons";
 import { short } from "../lib/amounts";
-import { transactionMessage, validPoolFee } from "../lib/trading";
+import { transactionMessage, validPoolFee, validAssetId, distinctAssets } from "../lib/trading";
 import { walletSigner } from "../lib/wallet";
 import { ErrorNote } from "../components/States";
 import { useToast } from "../components/Toasts";
@@ -34,6 +34,18 @@ export function CreatePoolView({
     if (!wallet) return connect();
     if (!chain.config.factoryId || !chain.config.hookId) {
       setError("Set VITE_FACTORY_ID and VITE_HOOK_ID for this deployment.");
+      return;
+    }
+    if (!validAssetId(tokenA)) {
+      setError("First asset contract: invalid contract id.");
+      return;
+    }
+    if (!validAssetId(tokenB)) {
+      setError("Second asset contract: invalid contract id.");
+      return;
+    }
+    if (!distinctAssets(tokenA, tokenB)) {
+      setError("Both asset contracts are identical.");
       return;
     }
     const parsedFee = Number(fee);

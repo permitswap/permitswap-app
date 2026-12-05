@@ -8,6 +8,7 @@ import { transactionMessage } from "../lib/trading";
 import { walletSigner } from "../lib/wallet";
 import { ErrorNote } from "./States";
 import { useToast } from "./Toasts";
+import { isAddress, isContractId } from "../lib/addresses";
 
 export function ShareTransfer({
   chain,
@@ -32,9 +33,11 @@ export function ShareTransfer({
   const [hash, setHash] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const validRecipient = to.trim() !== "" && (isAddress(to) || isContractId(to));
+
   useEffect(() => {
     setDiagnosis(null);
-    if (!wallet || !to) return;
+    if (!wallet || !validRecipient) return;
     let active = true;
     const timer = window.setTimeout(() => {
       diagnoseLpTransfer(chain.reader, pool, { from: wallet, to })
@@ -53,7 +56,7 @@ export function ShareTransfer({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [chain.reader, pool, wallet, to]);
+  }, [chain.reader, pool, wallet, to, validRecipient]);
 
   async function submit() {
     setBusy(true);

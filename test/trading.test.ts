@@ -9,6 +9,8 @@ import {
   swapDisabled,
   transactionMessage,
   validPoolFee,
+  validAssetId,
+  distinctAssets,
 } from "../src/lib/trading";
 
 describe("trade protection", () => {
@@ -73,5 +75,20 @@ describe("trade protection", () => {
     expect(assetContractMessage(new Error("Contract error #5"))).toBe(
       "The contract refused this transaction.",
     );
+  });
+  it("validates contract ids", () => {
+    const valid = "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4";
+    expect(validAssetId(valid)).toBe(true);
+    expect(validAssetId("  " + valid + "  ")).toBe(true);
+    expect(validAssetId("GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4")).toBe(false);
+    expect(validAssetId("not-a-contract")).toBe(false);
+    expect(validAssetId("")).toBe(false);
+  });
+  it("checks if two asset ids are distinct", () => {
+    const a = "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4";
+    const b = "CBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC5";
+    expect(distinctAssets(a, b)).toBe(true);
+    expect(distinctAssets(a, a)).toBe(false);
+    expect(distinctAssets(a, "  " + a + "  ")).toBe(false);
   });
 });
