@@ -10,6 +10,7 @@ import type { PoolView } from "../lib/pools";
 import { assetContractMessage } from "../lib/trading";
 import { walletSigner } from "../lib/wallet";
 import { ErrorNote } from "../components/States";
+import { isAddress, isContractId } from "../lib/addresses";
 
 export function IssuerView({
   chain,
@@ -33,6 +34,9 @@ export function IssuerView({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [hash, setHash] = useState("");
+
+  const validAddress = address.trim() !== "" && (isAddress(address) || isContractId(address));
+  const validAsset = asset.trim() !== "" && isContractId(asset);
 
   const execute = async () => {
     if (!wallet) return connect();
@@ -127,7 +131,7 @@ export function IssuerView({
           <button
             className="primary-button"
             disabled={
-              busy || (Boolean(wallet) && !networkOk) || !asset || !address
+              busy || (Boolean(wallet) && !networkOk) || !validAsset || !validAddress
             }
             onClick={execute}
           >
