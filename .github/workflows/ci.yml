@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout app
+        uses: actions/checkout@v4
+        with:
+          path: permitswap-app
+
+      - name: Checkout SDK
+        uses: actions/checkout@v4
+        with:
+          repository: permitswap/permitswap-sdk
+          path: permitswap-sdk
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+          cache-dependency-path: |
+            permitswap-sdk/pnpm-lock.yaml
+            permitswap-app/pnpm-lock.yaml
+
+      - name: Build SDK
+        working-directory: permitswap-sdk
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Install app dependencies
+        working-directory: permitswap-app
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        working-directory: permitswap-app
+        run: pnpm typecheck
+
+      - name: Run tests
+        working-directory: permitswap-app
+        run: pnpm test
+
+      - name: Check formatting
+        working-directory: permitswap-app
+        run: pnpm format:check
+
+      - name: Build
+        working-directory: permitswap-app
+        run: pnpm build
