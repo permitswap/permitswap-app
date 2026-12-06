@@ -80,7 +80,9 @@ describe("trade protection", () => {
     const valid = "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4";
     expect(validAssetId(valid)).toBe(true);
     expect(validAssetId("  " + valid + "  ")).toBe(true);
-    expect(validAssetId("GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4")).toBe(false);
+    expect(
+      validAssetId("GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4"),
+    ).toBe(false);
     expect(validAssetId("not-a-contract")).toBe(false);
     expect(validAssetId("")).toBe(false);
   });

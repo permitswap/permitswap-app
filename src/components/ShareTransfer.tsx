@@ -33,7 +33,8 @@ export function ShareTransfer({
   const [hash, setHash] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const validRecipient = to.trim() !== "" && (isAddress(to) || isContractId(to));
+  const validRecipient =
+    to.trim() !== "" && (isAddress(to) || isContractId(to));
 
   useEffect(() => {
     setDiagnosis(null);

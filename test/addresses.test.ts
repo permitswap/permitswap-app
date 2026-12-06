@@ -3,10 +3,12 @@ import { isAddress, isContractId } from "../src/lib/addresses";
 
 describe("address validation", () => {
   it("validates account addresses", () => {
-    const valid = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4";
+    const valid = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
     expect(isAddress(valid)).toBe(true);
     expect(isAddress("  " + valid + "  ")).toBe(true);
-    expect(isAddress("CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4")).toBe(false);
+    expect(
+      isAddress("CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4"),
+    ).toBe(false);
     expect(isAddress("not-an-address")).toBe(false);
     expect(isAddress("")).toBe(false);
   });
@@ -15,7 +17,9 @@ describe("address validation", () => {
     const valid = "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4";
     expect(isContractId(valid)).toBe(true);
     expect(isContractId("  " + valid + "  ")).toBe(true);
-    expect(isContractId("GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4")).toBe(false);
+    expect(
+      isContractId("GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF"),
+    ).toBe(false);
     expect(isContractId("not-a-contract")).toBe(false);
     expect(isContractId("")).toBe(false);
   });

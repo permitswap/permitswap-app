@@ -35,7 +35,8 @@ export function IssuerView({
   const [error, setError] = useState("");
   const [hash, setHash] = useState("");
 
-  const validAddress = address.trim() !== "" && (isAddress(address) || isContractId(address));
+  const validAddress =
+    address.trim() !== "" && (isAddress(address) || isContractId(address));
   const validAsset = asset.trim() !== "" && isContractId(asset);
 
   const execute = async () => {
@@ -131,7 +132,10 @@ export function IssuerView({
           <button
             className="primary-button"
             disabled={
-              busy || (Boolean(wallet) && !networkOk) || !validAsset || !validAddress
+              busy ||
+              (Boolean(wallet) && !networkOk) ||
+              !validAsset ||
+              !validAddress
             }
             onClick={execute}
           >

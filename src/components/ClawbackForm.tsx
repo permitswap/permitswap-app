@@ -27,9 +27,10 @@ export function ClawbackForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [hash, setHash] = useState("");
-  
+
   const validAsset = asset.trim() !== "" && isContractId(asset);
-  const validHolder = holder.trim() !== "" && (isAddress(holder) || isContractId(holder));
+  const validHolder =
+    holder.trim() !== "" && (isAddress(holder) || isContractId(holder));
   async function submit() {
     setBusy(true);
     setError("");
@@ -110,7 +111,14 @@ export function ClawbackForm({
       )}
       <button
         className="primary-button"
-        disabled={busy || !wallet || !networkOk || !validAsset || !validHolder || !amount}
+        disabled={
+          busy ||
+          !wallet ||
+          !networkOk ||
+          !validAsset ||
+          !validHolder ||
+          !amount
+        }
         onClick={submit}
       >
         {busy ? "Confirm in wallet" : "Claw back assets"}

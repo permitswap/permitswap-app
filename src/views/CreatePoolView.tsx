@@ -4,7 +4,12 @@ import type { Chain } from "../chain";
 import { explorerUrl } from "../config";
 import { ArrowIcon } from "../components/Icons";
 import { short } from "../lib/amounts";
-import { transactionMessage, validPoolFee, validAssetId, distinctAssets } from "../lib/trading";
+import {
+  transactionMessage,
+  validPoolFee,
+  validAssetId,
+  distinctAssets,
+} from "../lib/trading";
 import { walletSigner } from "../lib/wallet";
 import { ErrorNote } from "../components/States";
 import { useToast } from "../components/Toasts";
