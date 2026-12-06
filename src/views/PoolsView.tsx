@@ -28,10 +28,11 @@ export function PoolsView({
 
   const filtered = pools
     .filter((p) =>
-      search ? p.id.toLowerCase().includes(search.toLowerCase()) ||
-        p.assets[0].symbol.toLowerCase().includes(search.toLowerCase()) ||
-        p.assets[1].symbol.toLowerCase().includes(search.toLowerCase())
-      : true,
+      search
+        ? p.id.toLowerCase().includes(search.toLowerCase()) ||
+          p.assets[0].symbol.toLowerCase().includes(search.toLowerCase()) ||
+          p.assets[1].symbol.toLowerCase().includes(search.toLowerCase())
+        : true,
     )
     .sort((a, b) => {
       if (sort === "asc") return a.id.localeCompare(b.id);

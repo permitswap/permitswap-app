@@ -99,17 +99,29 @@ export function SwapView({
 
   const setSlippage = (bps: number) => {
     setSlippageBpsState(bps);
-    try { localStorage.setItem(SLIPPAGE_KEY, String(bps)); } catch {}
+    try {
+      localStorage.setItem(SLIPPAGE_KEY, String(bps));
+    } catch {}
   };
 
   // fetch input token balance when wallet or token changes
   useEffect(() => {
-    if (!wallet || !inId) { setInBalance(null); return; }
+    if (!wallet || !inId) {
+      setInBalance(null);
+      return;
+    }
     let active = true;
-    chain.reader.call(inId, "balance", [new Address(wallet).toScVal()])
-      .then((v) => { if (active && typeof v === "bigint") setInBalance(v); })
-      .catch(() => { if (active) setInBalance(null); });
-    return () => { active = false; };
+    chain.reader
+      .call(inId, "balance", [new Address(wallet).toScVal()])
+      .then((v) => {
+        if (active && typeof v === "bigint") setInBalance(v);
+      })
+      .catch(() => {
+        if (active) setInBalance(null);
+      });
+    return () => {
+      active = false;
+    };
   }, [wallet, inId, chain.reader]);
 
   if (!pool)
@@ -237,8 +249,13 @@ export function SwapView({
                 {[10, 50, 100].map((bps) => (
                   <button
                     key={bps}
-                    className={slippageBps === bps ? "preset-btn active" : "preset-btn"}
-                    onClick={() => { setSlippage(bps); setCustomSlippage(""); }}
+                    className={
+                      slippageBps === bps ? "preset-btn active" : "preset-btn"
+                    }
+                    onClick={() => {
+                      setSlippage(bps);
+                      setCustomSlippage("");
+                    }}
                   >
                     {bps / 100}%
                   </button>
@@ -254,7 +271,8 @@ export function SwapView({
                   onChange={(e) => {
                     setCustomSlippage(e.target.value);
                     const bps = Math.round(parseFloat(e.target.value) * 100);
-                    if (!isNaN(bps) && bps >= 0 && bps <= 1000) setSlippage(bps);
+                    if (!isNaN(bps) && bps >= 0 && bps <= 1000)
+                      setSlippage(bps);
                   }}
                 />
               </div>
@@ -400,7 +418,8 @@ export function SwapView({
               }
             >
               <strong>
-                Price impact: {(Number(displayQuote.priceImpactBps) / 100).toFixed(2)}%
+                Price impact:{" "}
+                {(Number(displayQuote.priceImpactBps) / 100).toFixed(2)}%
               </strong>
               <span>
                 {Number(displayQuote.priceImpactBps) > 500
@@ -425,7 +444,7 @@ export function SwapView({
             disabled={
               busy ||
               (Boolean(wallet) &&
-                ((!networkOk) ||
+                (!networkOk ||
                   (Boolean(amount) &&
                     (automatic ? !route : !(diagnosis?.ok && quote))) ||
                   (displayQuote !== null &&

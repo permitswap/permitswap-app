@@ -22,7 +22,9 @@ export function parseUnits(value: string, decimals = 7) {
   if (fraction.length > decimals)
     throw new Error(`Use no more than ${decimals} decimal places`);
   const base = 10n ** BigInt(decimals);
-  return BigInt(whole || "0") * base + BigInt(fraction.padEnd(decimals, "0") || "0");
+  return (
+    BigInt(whole || "0") * base + BigInt(fraction.padEnd(decimals, "0") || "0")
+  );
 }
 
 export function formatUnits(value: bigint, decimals = 7): string {
