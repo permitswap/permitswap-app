@@ -23,6 +23,43 @@ export interface PoolView {
   assets: [AssetMeta, AssetMeta];
 }
 
+export function getPoolPrice(
+  reserveA: bigint,
+  reserveB: bigint,
+  decimalsA: number,
+  decimalsB: number,
+): { priceAB: string; priceBA: string } | null {
+  // Return null if either reserve is zero (empty pool)
+  if (reserveA === 0n || reserveB === 0n) {
+    return null;
+  }
+
+  // Calculate price with proper decimal scaling
+  // priceAB = reserveB / reserveA adjusted for decimals
+  // priceBA = reserveA / reserveB adjusted for decimals
+  const scaleA = 10n ** BigInt(decimalsA);
+  const scaleB = 10n ** BigInt(decimalsB);
+
+  // Price of A in terms of B: how much B for 1 A
+  // reserveB / scaleB divided by reserveA / scaleA = (reserveB * scaleA) / (reserveA * scaleB)
+  const priceAB = (reserveB * scaleA) / (reserveA * scaleB);
+  const priceBA = (reserveA * scaleB) / (reserveB * scaleA);
+
+  // Format with reasonable precision
+  const formatPrice = (price: bigint): string => {
+    const whole = price / 10_000_000n;
+    const fraction = price % 10_000_000n;
+    if (fraction === 0n) return whole.toString();
+    const fracStr = fraction.toString().padStart(7, "0").replace(/0+$/, "");
+    return `${whole}.${fracStr}`;
+  };
+
+  return {
+    priceAB: formatPrice(priceAB),
+    priceBA: formatPrice(priceBA),
+  };
+}
+
 export async function loadPools(
   reader: Calls,
   factory: string,
