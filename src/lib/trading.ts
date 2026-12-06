@@ -3,6 +3,7 @@ import {
   minAmountOut,
   parseContractError,
 } from "@permitswap/sdk";
+import { StrKey } from "@stellar/stellar-sdk";
 
 export const CANCELLED_MESSAGE = "Cancelled in wallet.";
 export const SLIPPAGE_BPS = 50;
@@ -40,6 +41,14 @@ export function validPoolFee(value: string): boolean {
   return (
     value.trim() !== "" && Number.isInteger(fee) && fee >= 0 && fee <= 1000
   );
+}
+
+export function validAssetId(value: string): boolean {
+  return value.trim() !== "" && StrKey.isValidContract(value.trim());
+}
+
+export function distinctAssets(a: string, b: string): boolean {
+  return a.trim() !== b.trim();
 }
 
 export function swapButtonLabel(state: {

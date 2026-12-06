@@ -18,6 +18,8 @@ cd ../permitswap-app && pnpm install
 pnpm dev
 ```
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full development guide.
+
 | Script | What it does |
 |---|---|
 | `pnpm dev` | dev server |
