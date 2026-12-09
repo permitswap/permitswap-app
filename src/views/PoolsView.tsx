@@ -1,13 +1,11 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import type { Chain } from "../chain";
 import { explorerUrl } from "../config";
 import { ArrowIcon } from "../components/Icons";
 import { EmptyState } from "../components/States";
 import { short, units } from "../lib/amounts";
 import type { PoolView } from "../lib/pools";
-
-type SortOrder = "default" | "asc" | "desc";
-
+import { getPoolPrice } from "../lib/pools";
 export function PoolsView({
   chain,
   pools,
@@ -150,10 +148,26 @@ export function PoolsView({
                 Hook: {short(pool.config.hook)}
               </a>
             </div>
+            <div className="pool-card-price">
+              {(() => {
+                const price = getPoolPrice(
+                  pool.reserveA,
+                  pool.reserveB,
+                  pool.assets[0].decimals,
+                  pool.assets[1].decimals,
+                );
+                if (!price) return <span>Price: —</span>;
+                return (
+                  <React.Fragment>
+                    <span>1 {pool.assets[0].symbol} = {price.priceAB} {pool.assets[1].symbol}</span>
+                    <span>1 {pool.assets[1].symbol} = {price.priceBA} {pool.assets[0].symbol}</span>
+                  </React.Fragment>
+                );
+              })()}
+            </div>
             <button className="card-action" onClick={() => onSelect(pool.id)}>
               Open pool <ArrowIcon />
             </button>
-          </article>
         ))}
       </div>
     </section>
